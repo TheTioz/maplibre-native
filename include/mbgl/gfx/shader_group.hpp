@@ -4,11 +4,10 @@
 #include <mbgl/util/containers.hpp>
 #include <mbgl/util/hash.hpp>
 
-#include <iomanip>
+#include <charconv>
 #include <memory>
 #include <mutex>
 #include <shared_mutex>
-#include <sstream>
 #include <string>
 
 namespace mbgl {
@@ -165,7 +164,20 @@ protected:
     using PropertyHashType = std::uint64_t;
 
     std::string getShaderName(const std::string_view& name, const PropertyHashType key) {
-        return (std::ostringstream() << name << '#' << std::hex << key).str();
+        std::string shaderName;
+        shaderName.reserve(name.size() + 1 + (sizeof(PropertyHashType) * 2));
+        shaderName.append(name.data(), name.size());
+        shaderName.push_back('#');
+
+        char keyHex[sizeof(PropertyHashType) * 2];
+        const auto [ptr, ec] = std::to_chars(std::begin(keyHex), std::end(keyHex), key, 16);
+        if (ec == std::errc()) {
+            shaderName.append(keyHex, static_cast<std::size_t>(ptr - keyHex));
+        } else {
+            shaderName.push_back('0');
+        }
+
+        return shaderName;
     }
 
     /// Generate a map key for the specified combination of properties
