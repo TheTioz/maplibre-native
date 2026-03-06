@@ -44,6 +44,13 @@ void logStyleDependencies(EventSeverity severity, Event event, const style::Styl
 } // namespace
 #endif
 
+namespace {
+RendererObserver& nullRendererObserver() {
+    static RendererObserver observer;
+    return observer;
+}
+} // namespace
+
 Map::Impl::Impl(RendererFrontend& frontend_,
                 MapObserver& observer_,
                 std::shared_ptr<FileSource> fileSource_,
@@ -64,6 +71,11 @@ Map::Impl::Impl(RendererFrontend& frontend_,
 }
 
 Map::Impl::~Impl() {
+    // Detach callbacks before resetting the renderer. Tile/source teardown can
+    // still emit observer events while the render graph is being dismantled.
+    style->impl->setObserver(nullptr);
+    rendererFrontend.setObserver(nullRendererObserver());
+
     // Explicitly reset the RendererFrontend first to ensure it releases
     // All shared resources (AnnotationManager)
     rendererFrontend.reset();

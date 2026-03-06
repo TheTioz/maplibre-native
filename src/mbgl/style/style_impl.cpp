@@ -329,7 +329,7 @@ std::optional<Immutable<style::Image::Impl>> Style::Impl::getImage(const std::st
 }
 
 void Style::Impl::setObserver(style::Observer* observer_) {
-    observer = observer_;
+    observer = observer_ ? observer_ : &nullObserver;
 }
 
 void Style::Impl::onSourceLoaded(Source& source) {
