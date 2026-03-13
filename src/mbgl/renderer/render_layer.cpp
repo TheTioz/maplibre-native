@@ -137,7 +137,8 @@ const LayerRenderData* RenderLayer::getRenderDataForPass(const RenderTile& tile,
 }
 
 std::size_t RenderLayer::removeTile(RenderPass renderPass, const OverscaledTileID& tileID) {
-    if (const auto tileGroup = static_cast<TileLayerGroup*>(layerGroup.get())) {
+    if (layerGroup && layerGroup->getType() == LayerGroupBase::Type::TileLayerGroup) {
+        const auto tileGroup = static_cast<TileLayerGroup*>(layerGroup.get());
         const auto n = tileGroup->removeDrawables(renderPass, tileID).size();
         stats.drawablesRemoved += n;
         return n;

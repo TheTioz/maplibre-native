@@ -1023,15 +1023,13 @@ void RenderOrchestrator::onGlyphsError(const FontStack& fontStack,
                                        std::exception_ptr error) {
     MLN_TRACE_FUNC();
 
-    std::stringstream ss;
-    ss << "Failed to load glyph range ";
+    std::string errorDetail = "Failed to load glyph range ";
     if (glyphRange.type == FontPBF) {
-        ss << glyphRange.first << "-" << glyphRange.second;
+        errorDetail += std::to_string(glyphRange.first) + "-" + std::to_string(glyphRange.second);
     } else {
-        ss << (int)glyphRange.type << "(font file)";
+        errorDetail += std::to_string(static_cast<int>(glyphRange.type)) + "(font file)";
     }
-    ss << " for font stack " << fontStackToString(fontStack) << ":( " << util::toString(error) << ")";
-    auto errorDetail = ss.str();
+    errorDetail += " for font stack " + fontStackToString(fontStack) + ":( " + util::toString(error) + ")";
     Log::Error(Event::Style, errorDetail);
     observer->onResourceError(error);
 }
