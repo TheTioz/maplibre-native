@@ -14,6 +14,8 @@ add_library(maplibre SHARED
             ${PROJECT_SOURCE_DIR}/main.cpp
             ${PROJECT_SOURCE_DIR}/jni_native.cpp
             ${PROJECT_SOURCE_DIR}/jni_native.hpp
+            ${PROJECT_SOURCE_DIR}/android_resource_protocol_handler.cpp
+            ${PROJECT_SOURCE_DIR}/android_resource_protocol_handler.hpp
             ${PROJECT_SOURCE_DIR}/file_source.cpp
             ${PROJECT_SOURCE_DIR}/file_source.hpp
             ${PROJECT_SOURCE_DIR}/http_file_source.cpp

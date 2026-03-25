@@ -3,9 +3,12 @@
 #include "attach_env.hpp"
 #include "maplibre.hpp"
 
+#include <android/asset_manager_jni.h>
+
 #include <mbgl/actor/actor.hpp>
 #include <mbgl/actor/scheduler.hpp>
 #include <mbgl/storage/file_source_manager.hpp>
+#include <mbgl/storage/protocol_handler.hpp>
 #include <mbgl/storage/resource_options.hpp>
 #include <mbgl/storage/resource_transform.hpp>
 #include <mbgl/util/client_options.hpp>
@@ -13,6 +16,7 @@
 
 #include <mbgl/storage/sqlite3.hpp>
 
+#include "android_resource_protocol_handler.hpp"
 #include "asset_manager_file_source.hpp"
 
 namespace mbgl {
@@ -40,6 +44,17 @@ FileSource::FileSource(jni::JNIEnv& _env,
             }
             return assetFileSource;
         });
+
+    // Register Android resource protocol handler for asset-resource:// URLs
+    {
+        auto env{android::AttachEnv()};
+        if (android::MapLibre::hasInstance(*env)) {
+            auto assetManager = android::MapLibre::getAssetManager(*env);
+            auto* aAssetManager = AAssetManager_fromJava(env.get(), jni::Unwrap(assetManager.get()));
+            auto handler = std::make_shared<AndroidResourceProtocolHandler>(aAssetManager);
+            mbgl::ProtocolHandlerManager::get()->addProtocol("asset-resource", handler);
+        }
+    }
 
     auto tileServerOptions = TileServerOptions::getTileServerOptions(_env, _options);
     resourceOptions.withTileServerOptions(tileServerOptions)

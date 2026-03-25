@@ -4,6 +4,7 @@
 #include <mbgl/storage/file_source_manager.hpp>
 #include <mbgl/storage/file_source_request.hpp>
 #include <mbgl/storage/main_resource_loader.hpp>
+#include <mbgl/storage/protocol_handler.hpp>
 #include <mbgl/storage/resource.hpp>
 #include <mbgl/storage/resource_options.hpp>
 #include <mbgl/util/client_options.hpp>
@@ -66,6 +67,16 @@ public:
         const std::size_t tasksSize = tasks.size();
 
         // Waterfall resource request processing and return early once resource was requested.
+
+        // Check custom protocol handlers first
+        if (auto handler = ProtocolHandlerManager::get()->handlerForURL(resource.url)) {
+            if (handler->canRequest(resource.url)) {
+                Response response = handler->request(resource);
+                callback(response);
+                return;
+            }
+        }
+
         if (assetFileSource && assetFileSource->canRequest(resource)) {
             // Asset request
             tasks[req] = assetFileSource->request(resource, callback);
@@ -180,7 +191,8 @@ public:
     }
 
     bool canRequest(const Resource& resource) const {
-        return (assetFileSource && assetFileSource->canRequest(resource)) ||
+        return ProtocolHandlerManager::get()->handlerForURL(resource.url) != nullptr ||
+               (assetFileSource && assetFileSource->canRequest(resource)) ||
                (localFileSource && localFileSource->canRequest(resource)) ||
                (databaseFileSource && databaseFileSource->canRequest(resource)) ||
                (onlineFileSource && onlineFileSource->canRequest(resource)) ||

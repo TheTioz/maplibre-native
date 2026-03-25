@@ -292,6 +292,7 @@ list(APPEND INCLUDE_FILES
     ${PROJECT_SOURCE_DIR}/include/mbgl/storage/resource_transform.hpp
     ${PROJECT_SOURCE_DIR}/include/mbgl/storage/resource.hpp
     ${PROJECT_SOURCE_DIR}/include/mbgl/storage/response.hpp
+    ${PROJECT_SOURCE_DIR}/include/mbgl/storage/protocol_handler.hpp
     ${PROJECT_SOURCE_DIR}/include/mbgl/style/color_ramp_property_value.hpp
     ${PROJECT_SOURCE_DIR}/include/mbgl/style/conversion_impl.hpp
     ${PROJECT_SOURCE_DIR}/include/mbgl/style/conversion.hpp
@@ -672,6 +673,7 @@ list(APPEND SRC_FILES
     ${PROJECT_SOURCE_DIR}/src/mbgl/storage/resource_options.cpp
     ${PROJECT_SOURCE_DIR}/src/mbgl/storage/resource_transform.cpp
     ${PROJECT_SOURCE_DIR}/src/mbgl/storage/response.cpp
+    ${PROJECT_SOURCE_DIR}/src/mbgl/storage/protocol_handler.cpp
     ${PROJECT_SOURCE_DIR}/src/mbgl/style/collection.hpp
     ${PROJECT_SOURCE_DIR}/src/mbgl/style/conversion/color_ramp_property_value.cpp
     ${PROJECT_SOURCE_DIR}/src/mbgl/style/conversion/constant.cpp
